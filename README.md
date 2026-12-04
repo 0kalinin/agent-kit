@@ -1,62 +1,167 @@
 # agent-kit
 
-Независимый от вендора набор субагентов, скиллов и личных правил для .NET-разработки (TDD → ревью → e2e → MR).
-Из одного источника генерируются конфиги для Claude Code, Codex CLI, Antigravity CLI (agy) и Kimi Code.
+Мои субагенты, скиллы и личные правила для .NET-разработки — один источник для Claude Code, Codex, Antigravity (agy) и Kimi Code.
+Правится всё здесь, в папки инструментов попадает через `generate` + `install`.
 
-## Состав
+## 1. Подготовка (один раз на машину)
 
-| Путь | Что это |
+Нужно: git, Python 3.10+, Node.js, Google Chrome, `glab`, доступ к этому приватному репозиторию.
+
+Переменные окружения Windows уровня User (значения в файлы не записывать):
+`GITLAB_TOKEN`, `YOUTRACK_TOKEN`, `OUTLINE_API_KEY`.
+
+```powershell
+git clone https://github.com/0kalinin/agent-kit $HOME\Projects\agent-kit
+cd $HOME\Projects\agent-kit\tools\e2e; npm ci
+cd $HOME\Projects\agent-kit; python adapters\generate.py
+```
+
+Проверка GitLab (из папки любого репозитория на git.quirco.com — вне репозитория glab уходит на gitlab.com):
+
+```powershell
+glab api user --hostname git.quirco.com
+```
+
+Путь `~/Projects/agent-kit` — рекомендуемый: на него ссылается `CLAUDE.md`. Если кит лежит в другом месте, генератор подставит актуальный путь сам; после переноса — заново `generate` + `install`.
+
+Дальше — раздел нужного инструмента. Каждую установку сначала запускать с `--dry-run`.
+Если установщик пишет **CONFLICT** — в папке инструмента уже есть свой файл с таким именем: сравнить и, если согласен, повторить с `--force` (старый файл уйдёт в `backups/<дата>/`).
+
+---
+
+## 2. Claude Code
+
+**Установка**
+
+```powershell
+cd $HOME\Projects\agent-kit
+python install.py --tool claude --dry-run
+python install.py --tool claude
+```
+
+Ставится в `~/.claude/`: `agents/` (13 агентов), `skills/` (deliver-task, e2e, review-mr, review-mr-external), `CLAUDE.md` = импорт `@~/Projects/agent-kit/AGENTS.md` + правила только для Claude.
+
+**Донастроить**
+1. MCP `youtrack` и `outline` на уровне пользователя — `~/.claude.json` → `mcpServers` (адреса и команды — в [`mcp.md`](mcp.md)).
+2. Модель главной сессии — Opus. Агентам модели заданы в их файлах, для простых задач главная сессия понижает до sonnet сама.
+3. По желанию — разрешить без вопросов читающие команды (`git diff`, `git log`, `dotnet test`, `glab api`): `/fewer-permission-prompts` в проекте.
+
+**Проверить** (в новой сессии): `/agents` — 13 агентов; в списке скиллов — 4 скилла; `/memory` — подключён `~/Projects/agent-kit/AGENTS.md`; `/mcp` — youtrack и outline подключены.
+
+---
+
+## 3. Codex CLI
+
+**Установка**
+
+```powershell
+codex update
+cd $HOME\Projects\agent-kit
+python install.py --tool codex --dry-run
+python install.py --tool codex --force
+```
+
+Ставится в `~/.codex/`: `agents/*.toml` (13 агентов + варианты `*-lite` для простых задач), `skills/`, `AGENTS.md` (копия общих правил). `--force` нужен, потому что `~/.codex/AGENTS.md` уже есть — старый уйдёт в бэкап; его содержимое уже включено в общий `AGENTS.md` кита.
+
+**Донастроить**
+1. MCP — `~/.codex/config.toml` → `[mcp_servers.youtrack]`, `[mcp_servers.outline]`. Субагенты наследуют их от сессии.
+2. Модель сессии — `config.toml`: `model = "gpt-6.1-sol"`, `model_reasoning_effort = "medium"`. Не использовать Astra по умолчанию.
+3. После `codex update` проверить каталог: `codex debug models`. Если появилась `gpt-6.2-sol` — заменить `gpt-6.1-sol` в [`models.yaml`](models.yaml) и заново `generate` + `install`.
+4. Учесть: режим песочницы для отдельного агента не задаётся, он берётся из сессии. «Только чтение» у ревьюеров держится на их инструкциях.
+
+**Проверить**: в сессии Codex попросить «перечисли доступных субагентов» — должны быть `requirements-analyst`, `implementer`, `implementer-lite` и т.д.; модели — в `~/.codex/agents/*.toml`.
+
+---
+
+## 4. Antigravity CLI (agy)
+
+**Установка**
+
+```powershell
+cd $HOME\Projects\agent-kit
+python install.py --tool antigravity --dry-run
+python install.py --tool antigravity --force
+```
+
+Ставится в `~/.gemini/config/`: `agents/<имя>/agent.md` (13 агентов + `*-lite`), `skills/`, `AGENTS.md` (общие правила + блок только для agy). `--force` — из-за существующего `AGENTS.md`.
+
+**Донастроить**
+1. Войти в аккаунт: `agy` должен быть залогинен (без входа `agy agents` ничего не показывает).
+2. Удалить `~/.gemini/config/GEMINI.md`, если он есть: в нём старая копия тех же правил, они будут загружаться дважды.
+3. MCP — `~/.gemini/config/mcp_config.json` (или плагин): `youtrack`, `outline`. Если YouTrack пишет об ошибке OAuth — настроить авторизацию по токену.
+4. Модель главной сессии: `agy --model gemini-4-neon-medium`. Агентам задаётся только уровень (`pro` / `flash` / `inherit`), конкретную модель и effort для агента указать нельзя. Не использовать Carbon и Argon по умолчанию.
+5. Проверить, во что раскрываются уровни `pro` и `flash` (один короткий запуск агента). Если в устаревшие модели — в [`models.yaml`](models.yaml) заменить их на `inherit`.
+
+**Проверить**: в сессии agy — `/agents`; должны быть все агенты кита. Если агент зависает — вероятно, неизвестное agy имя инструмента в его `tools` (сопоставление — в `adapters/generate.py`, `CAPS["antigravity"]`).
+
+---
+
+## 5. Kimi Code
+
+**Установка**
+
+```powershell
+cd $HOME\Projects\agent-kit
+python install.py --tool kimi --dry-run
+python install.py --tool kimi
+```
+
+Ставится в `~/.kimi-code/`: `agents/*.md` (13 агентов), `skills/`, `AGENTS.md`. В общие папки `~/.agents/agents/` и `.agents/agents/` кит не пишет — их читает и agy, а форматы несовместимы.
+
+**Донастроить**
+1. MCP — `~/.kimi-code/mcp.json` → `mcpServers`: `youtrack`, `outline`.
+2. Модель — `~/.kimi-code/config.toml`: `default_model = "kimi-code/k3.1-pro"`, effort `high` (уровня `medium` в Kimi нет). Не использовать `k3`, `k3-256k`, `k3.1-pro-highspeed`.
+3. Модель для отдельного агента в Kimi не задаётся — все агенты работают на модели сессии, понижения для простых задач нет.
+4. Вызов агентов без подтверждения: `default_permission_mode = "auto"` или разрешающее правило для инструмента `Agent`.
+
+**Проверить**: в сессии Kimi — `/agents`; нет ли предупреждений о неизвестных инструментах (`Edit`, `Write` — если есть, поправить `CAPS["kimi"]` в `adapters/generate.py`).
+
+---
+
+## 6. Подготовка проекта (один раз на репозиторий)
+
+Агентам нужен раздел «Для агентов» в `AGENTS.md` или `CLAUDE.md` проекта: команды сборки и тестов (с фильтром), как поднять стенд и его адрес, где лежат тестовые учётки (ссылка, не сами данные), конвенции веток, коммитов и MR, миграции, чем гонять e2e.
+
+Руками делать не обязательно: при первой задаче `deliver-task` проверит раздел, покажет дифф недостающего и сохранит после «ок», а также добавит `.claude/work/` в `.gitignore`.
+
+## 7. Как пользоваться
+
+Обычными фразами, в сессии в папке проекта — одинаково во всех инструментах:
+
+| Фраза | Что запускается |
 |---|---|
-| `AGENTS.md` | Личные правила — источник правды для всех инструментов |
-| `roles/*.md` | Нейтральные роли: frontmatter (`model_class`, `effort`, `lite_class`, `pipeline`, `capabilities`) + промпт |
-| `roles/_common.md` | Общие правила, подставляются в роли вместо `{{COMMON}}` |
-| `skills/` | `deliver-task` (+ `mr-template.md`), `e2e`, `review-mr` (своя ветка), `review-mr-external` (ревью чужого MR) |
-| `models.yaml` | Классы `strong` / `balanced` / `fast` → модели каждого инструмента, ограничения, TODO |
-| `mcp.md` | Какие MCP нужны и где прописаны (без секретов) |
-| `adapters/` | `generate.py` (рендер под инструменты), `miniyaml.py`, `overlays/` (правила только для одного инструмента) |
-| `tools/e2e/` | Общий e2e-harness: `playwright-core` + установленный Chrome |
-| `install.py` | Установка `dist/<tool>` в папку инструмента: `--dry-run`, бэкап, без перезаписи чужих файлов |
+| «почини баг SW-123», «сделай LOG-45» | `deliver-task`: требования → план → тесты → код → два ревью → e2e со скриншотами → MR |
+| «прогони e2e по SW-123» | `e2e`: проверка на стенде, обновление MR |
+| «проверь мою ветку перед MR» | `review-mr`: два ревью без исправлений |
+| «сделай ревью <ссылка на MR>» | `review-mr-external`: черновик → твоё одобрение → финальный текст → второе одобрение → публикация |
 
-## Куда ставится
+Рабочие файлы — `.claude/work/<ID>/`, для ревью — `.claude/work/MR-<IID>/`. В Claude то же доступно командами: `/deliver-task SW-123`, `/review-mr-external 2400`.
+Если в проекте есть свои агенты для того же (например, `mr-review`), срабатывает проектный.
 
-| Инструмент | Агенты | Скиллы | Правила |
-|---|---|---|---|
-| claude | `~/.claude/agents/*.md` | `~/.claude/skills/` | `~/.claude/CLAUDE.md` = `@~/Projects/agent-kit/AGENTS.md` + overlay |
-| codex | `~/.codex/agents/*.toml` (+ `*-lite`) | `~/.codex/skills/` | `~/.codex/AGENTS.md` (копия) |
-| antigravity | `~/.gemini/config/agents/<name>/agent.md` (+ `*-lite`) | `~/.gemini/config/skills/` | `~/.gemini/config/AGENTS.md` (копия + overlay) |
-| kimi | `~/.kimi-code/agents/*.md` | `~/.kimi-code/skills/` | `~/.kimi-code/AGENTS.md` (копия) |
+## 8. Обновление
 
-В общие папки `.agents/agents/` и `~/.agents/agents/` agent-kit ничего не пишет: их читают и agy, и Kimi, а форматы `model`/`tools` у них несовместимы.
+Правишь файлы кита: `roles/`, `skills/`, `AGENTS.md`, `models.yaml`. Затем:
 
-## Установка на новой машине
-
+```powershell
+cd $HOME\Projects\agent-kit
+python adapters\generate.py
+python install.py --tool claude
+python install.py --tool kimi
+git add -A; git commit -m "<что изменил>"; git push
 ```
-git clone https://github.com/0kalinin/agent-kit ~/Projects/agent-kit
-cd ~/Projects/agent-kit/tools/e2e && npm ci && cd ../..
-python adapters/generate.py
-python install.py --tool claude --dry-run   # посмотреть план
-python install.py --tool claude             # поставить
-```
-Первая установка поверх существующих файлов даёт CONFLICT — сравнить и, если согласны, `--force` (с бэкапом в `backups/`).
 
-## Как обновить роль или правило
+(и `--tool codex`, `--tool antigravity` — для тех, что установлены). На другой машине: `git pull`, затем `generate` и `install`.
+Файлы в папках инструментов руками не править — установщик пометит их CONFLICT.
 
-1. Правишь `roles/<role>.md`, `skills/…`, `AGENTS.md` или `models.yaml`.
-2. `python adapters/generate.py`
-3. `python install.py --tool <x> --dry-run`, затем без `--dry-run` для каждого нужного инструмента.
-4. Коммит в agent-kit.
+## Что где лежит
 
-Файлы в папках инструментов руками не править — install увидит изменения и пометит их CONFLICT.
-
-## Модели
-
-Политика — в `AGENTS.md` («Экономия моделей»), конкретика и известные ограничения — в `models.yaml`. Названия моделей быстро меняются: перед обновлением сверяться с `codex debug models`, `agy models`, `~/.kimi-code/config.toml`.
-
-## Ревью чужого MR (`review-mr-external`)
-
-Разделение проверено на 4 закрытых MR против замечаний людей (2026-12-04): качество как у ревью целиком на сильной модели, но расход сильной модели почти тот же — основное время уходит на чтение кода, а его не отдать слабой модели без потерь. Поэтому:
-- ядро (`mr-reviewer`, strong) не понижается никогда;
-- `review-rules-pass` (balanced) — второй независимый взгляд по правилам кода, добавляет полноты;
-- требования (`requirements-analyst`, balanced) — с дословными цитатами, ядро ходит в первоисточник только при сомнении;
-- оформление и публикация (`review-finalizer` balanced, `review-publisher` fast) — механика.
-Если в проекте свои правила ревью или скрипты GitLab — скилл использует их.
+| Путь | Что |
+|---|---|
+| `AGENTS.md` | личные правила — источник правды |
+| `roles/` | роли агентов; `_common.md` — общие правила агентов |
+| `skills/` | deliver-task (+ `mr-template.md`), e2e, review-mr, review-mr-external |
+| `models.yaml` | классы `strong` / `balanced` / `fast` → модели каждого инструмента, ограничения, TODO |
+| `mcp.md` | какие MCP нужны и где прописаны |
+| `adapters/` | генератор, `overlays/` — правила только для одного инструмента |
+| `tools/e2e/` | общий e2e-набор (playwright-core + Chrome) |
+| `install.py` | установка с `--dry-run`, бэкапом, без перезаписи чужих файлов |

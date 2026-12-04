@@ -39,14 +39,14 @@ python install.py --tool claude --dry-run
 python install.py --tool claude
 ```
 
-Ставится в `~/.claude/`: `agents/` (13 агентов), `skills/` (deliver-task, e2e, review-mr, review-mr-external), `CLAUDE.md` = импорт `@~/Projects/agent-kit/AGENTS.md` + правила только для Claude.
+Ставится в `~/.claude/`: `agents/` (13 агентов), `skills/` (deliver-task, e2e, review-mr, review-mr-external, address-review), `CLAUDE.md` = импорт `@~/Projects/agent-kit/AGENTS.md` + правила только для Claude.
 
 **Донастроить**
 1. MCP `youtrack` и `outline` на уровне пользователя — `~/.claude.json` → `mcpServers` (адреса и команды — в [`mcp.md`](mcp.md)).
 2. Модель главной сессии — Opus. Агентам модели заданы в их файлах, для простых задач главная сессия понижает до sonnet сама.
 3. По желанию — разрешить без вопросов читающие команды (`git diff`, `git log`, `dotnet test`, `glab api`): `/fewer-permission-prompts` в проекте.
 
-**Проверить** (в новой сессии): `/agents` — 13 агентов; в списке скиллов — 4 скилла; `/memory` — подключён `~/Projects/agent-kit/AGENTS.md`; `/mcp` — youtrack и outline подключены.
+**Проверить** (в новой сессии): `/agents` — 13 агентов; в списке скиллов — 5 скиллов; `/memory` — подключён `~/Projects/agent-kit/AGENTS.md`; `/mcp` — youtrack и outline подключены.
 
 ---
 
@@ -134,6 +134,7 @@ python install.py --tool kimi
 | «прогони e2e по SW-123» | `e2e`: проверка на стенде, обновление MR |
 | «проверь мою ветку перед MR» | `review-mr`: два ревью без исправлений |
 | «сделай ревью <ссылка на MR>» | `review-mr-external`: черновик → твоё одобрение → финальный текст → второе одобрение → публикация |
+| «поправь по ревью», «посмотри комментарии в моём MR» | `address-review`: решение по каждому треду → твоё одобрение → тест и исправление всего класса проблемы → ответы в тредах после второго одобрения |
 
 Рабочие файлы — `.claude/work/<ID>/`, для ревью — `.claude/work/MR-<IID>/`. В Claude то же доступно командами: `/deliver-task SW-123`, `/review-mr-external 2400`.
 Если в проекте есть свои агенты для того же (например, `mr-review`), срабатывает проектный.
@@ -159,7 +160,7 @@ git add -A; git commit -m "<что изменил>"; git push
 |---|---|
 | `AGENTS.md` | личные правила — источник правды |
 | `roles/` | роли агентов; `_common.md` — общие правила агентов |
-| `skills/` | deliver-task (+ `mr-template.md`), e2e, review-mr, review-mr-external |
+| `skills/` | deliver-task (+ `mr-template.md`), e2e, review-mr, review-mr-external, address-review |
 | `models.yaml` | классы `strong` / `balanced` / `fast` → модели каждого инструмента, ограничения, TODO |
 | `mcp.md` | какие MCP нужны и где прописаны |
 | `adapters/` | генератор, `overlays/` — правила только для одного инструмента |

@@ -186,10 +186,28 @@ RENDER = {"claude": render_claude_agent, "codex": render_codex_agent,
 
 
 # ---------- скиллы ----------
+def pipelines(meta):
+    p = meta.get("pipeline") or "deliver"
+    return p if isinstance(p, list) else [p]
+
+
+def review_table(tool, models, roles):
+    rows = ["| Агент | Модель |", "|---|---|"]
+    for r in roles:
+        if "review" in pipelines(r["meta"]):
+            x = resolve(models, tool, r["meta"])
+            rows.append(f"| {r['meta']['name']} | {x['model']}" + (f" ({x['effort']})" if x.get("effort") else "") + " |")
+    if tool == "kimi":
+        rows.append("\nВ Kimi Code все агенты работают на модели главной сессии.")
+    return "\n".join(rows)
+
+
 def model_table(tool, models, roles):
     rows = ["| Агент | обычная | простая |", "|---|---|---|"]
     for r in roles:
         meta = r["meta"]
+        if "deliver" not in pipelines(meta):
+            continue
         n = resolve(models, tool, meta)
         l = resolve(models, tool, meta, lite=True)
         fmt = lambda x: x["model"] + (f" ({x['effort']})" if x.get("effort") else "")
@@ -220,7 +238,8 @@ def render_skill(tool, path, text, models, roles):
     if path.name == "SKILL.md":
         meta, body = miniyaml.frontmatter(text)
         how, restore = DOWNGRADE[tool]
-        body = (body.replace("{{MODEL_TABLE}}", model_table(tool, models, roles))
+        body = (body.replace("{{MODEL_TABLE:review}}", review_table(tool, models, roles))
+                    .replace("{{MODEL_TABLE}}", model_table(tool, models, roles))
                     .replace("{{DOWNGRADE_HOW}}", how).replace("{{RESTORE_HOW}}", restore))
         if tool not in ("claude", "kimi"):
             body = body.replace("$ARGUMENTS", "<ID из запроса>")

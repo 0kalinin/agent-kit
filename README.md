@@ -8,9 +8,9 @@
 | Путь | Что это |
 |---|---|
 | `AGENTS.md` | Личные правила — источник правды для всех инструментов |
-| `roles/*.md` | Нейтральные роли: frontmatter (`model_class`, `effort`, `lite_class`, `capabilities`) + промпт |
+| `roles/*.md` | Нейтральные роли: frontmatter (`model_class`, `effort`, `lite_class`, `pipeline`, `capabilities`) + промпт |
 | `roles/_common.md` | Общие правила, подставляются в роли вместо `{{COMMON}}` |
-| `skills/` | `deliver-task` (+ `mr-template.md`), `e2e`, `review-mr` |
+| `skills/` | `deliver-task` (+ `mr-template.md`), `e2e`, `review-mr` (своя ветка), `review-mr-external` (ревью чужого MR) |
 | `models.yaml` | Классы `strong` / `balanced` / `fast` → модели каждого инструмента, ограничения, TODO |
 | `mcp.md` | Какие MCP нужны и где прописаны (без секретов) |
 | `adapters/` | `generate.py` (рендер под инструменты), `miniyaml.py`, `overlays/` (правила только для одного инструмента) |
@@ -51,3 +51,12 @@ python install.py --tool claude             # поставить
 ## Модели
 
 Политика — в `AGENTS.md` («Экономия моделей»), конкретика и известные ограничения — в `models.yaml`. Названия моделей быстро меняются: перед обновлением сверяться с `codex debug models`, `agy models`, `~/.kimi-code/config.toml`.
+
+## Ревью чужого MR (`review-mr-external`)
+
+Разделение проверено на 4 закрытых MR против замечаний людей (2026-12-04): качество как у ревью целиком на сильной модели, но расход сильной модели почти тот же — основное время уходит на чтение кода, а его не отдать слабой модели без потерь. Поэтому:
+- ядро (`mr-reviewer`, strong) не понижается никогда;
+- `review-rules-pass` (balanced) — второй независимый взгляд по правилам кода, добавляет полноты;
+- требования (`requirements-analyst`, balanced) — с дословными цитатами, ядро ходит в первоисточник только при сомнении;
+- оформление и публикация (`review-finalizer` balanced, `review-publisher` fast) — механика.
+Если в проекте свои правила ревью или скрипты GitLab — скилл использует их.

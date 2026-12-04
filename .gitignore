@@ -1,0 +1,5 @@
+dist/
+backups/
+.state/
+tools/e2e/node_modules/
+__pycache__/

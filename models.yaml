@@ -1,0 +1,76 @@
+# Классы моделей → конкретные модели для каждого инструмента.
+# Формат — упрощённый YAML (парсер в adapters/miniyaml.py): словари по отступам, строки, списки "- x" и [a, b].
+# verified_at — когда значения сверены с реально доступным списком моделей.
+
+policy:
+  default_effort: medium
+  high_effort_for: планирование, проверка требований
+  never_auto_effort: [xhigh, max, ultra]
+  escalation: fast -> balanced -> strong после 2 провалов подряд; факт записать в plan.md
+
+tools:
+  claude:
+    verified_at: 2026-12-04
+    how: поле model в frontmatter агента; понижение для простых задач — параметр model при вызове субагента
+    classes:
+      strong: {model: opus}
+      balanced: {model: sonnet}
+      fast: {model: haiku}
+    # Роли, чьи модели в Claude исторически отличаются от класса (сохраняем текущее поведение).
+    role_overrides:
+      test-writer: {model: opus, lite: sonnet}
+      implementer: {model: opus, lite: sonnet}
+      requirements-reviewer: {model: opus, lite: sonnet}
+      requirements-analyst: {model: sonnet}
+      mr-writer: {model: sonnet}
+      e2e-tester: {model: sonnet}
+    forbidden_by_default: []
+    limitations:
+      - effort для субагента не задаётся, используется настройка сессии
+
+  codex:
+    verified_at: 2026-12-04
+    how: model и model_reasoning_effort в TOML агента; для простых задач — отдельный агент <role>-lite
+    classes:
+      strong: {model: gpt-6.1-sol, effort: high}
+      balanced: {model: gpt-6.1-sol, effort: medium}
+      fast: {model: gpt-6-luna, effort: medium}
+    forbidden_by_default: [gpt-6-astra, gpt-6.2-astra]
+    todo:
+      - "gpt-6.2-sol упомянута в документации, но отсутствует в каталоге CLI 0.165.0 (codex debug models). После codex update проверить и заменить gpt-6.1-sol"
+      - "GPT-6.1-Terra видна только в состоянии десктоп-приложения; в CLI-каталоге лишь устаревшая gpt-5.6-terra (hide). Для mr-writer не используется"
+    limitations:
+      - sandbox_mode и approval_policy нельзя задать для отдельного агента — наследуются от сессии; read-only для ревьюеров обеспечивается только инструкциями
+      - MCP-серверы для агента не настраиваются, наследуются из config.toml
+
+  antigravity:
+    verified_at: 2026-12-04
+    how: поле model в agent.md принимает только уровень (inherit | flash | pro); точный ID модели — агент молча игнорируется (issue 2048)
+    main_session: gemini-4-neon-medium
+    classes:
+      strong: {tier: pro}
+      balanced: {tier: inherit}
+      fast: {tier: flash}
+    forbidden_by_default: [gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-carbon-high, gemini-pro-orchestrator-argon]
+    todo:
+      - "Не проверено, в какие модели раскрываются pro и flash (нужен платный короткий запуск). Если pro/flash уходят на Gemini 3.x — заменить на inherit и запускать главную сессию на нужной модели (или отдельной сессией через Orca)"
+    limitations:
+      - effort для субагента не задаётся; главная сессия — через --model gemini-4-neon-medium / --effort
+      - неизвестное имя инструмента в tools может подвесить субагента
+
+  kimi:
+    verified_at: 2026-12-04
+    how: модели для агента нет (поле model игнорируется) — все субагенты работают на модели главной сессии
+    main_session: kimi-code/k3.1-pro
+    main_effort: high
+    classes:
+      strong: {model: inherit}
+      balanced: {model: inherit}
+      fast: {model: inherit}
+    forbidden_by_default: [kimi-code/k3, kimi-code/k3-256k, kimi-code/k3.1-pro-highspeed]
+    todo:
+      - "K2.7 Code (не Highspeed) в списке моделей нет; есть K2.7 Code Highspeed и K2.8 Preview (kimi-for-coding). Для fast используется общая модель сессии"
+      - "Kimi Code CLI не найден в PATH (работает через приложение Kimi / Orca) — загрузку агентов проверить в /agents"
+    limitations:
+      - понижение модели для простых задач невозможно
+      - уровни рассуждения только low | high | max (medium нет); выбран high

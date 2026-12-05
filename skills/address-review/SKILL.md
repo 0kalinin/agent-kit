@@ -14,7 +14,7 @@ MR — из `$ARGUMENTS` (ссылка, IID), иначе по текущей в�
 
 ## 1. Треды
 Из корня репозитория (хост — из `origin`, для `glab api` — `--hostname <host>`):
-- `glab api --paginate projects/:id/merge_requests/<IID>/discussions` → все незакрытые треды, включая AiReview, sonar и ботов. Системные заметки пропусти.
+- Треды — проектный скрипт контекста MR, если есть; иначе постранично `glab api "projects/:id/merge_requests/<IID>/discussions?per_page=100&page=<N>"` до пустого ответа (не `--paginate`: он склеивает страницы как `][`, и JSON не разбирается). Нужны все незакрытые треды, включая AiReview, sonar и ботов. Системные заметки пропусти.
 - `W/threads.md`: № | `файл:строка` | автор | суть (цитата ≤ 2 строк) | есть ли ответ / правка после него.
 - Нет `W/requirements.md` — `requirements-analyst` (ID): без требований нельзя решить, где замечание расходится с задачей.
 

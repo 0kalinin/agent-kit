@@ -23,9 +23,11 @@ capabilities: [read, write, shell, mcp:youtrack-read, mcp:youtrack-comment]
    - Проверка доступа: `glab api user --hostname <host>`. Если 401 — блокер с текстом ошибки; описание всё равно сохрани в файл.
    - Если в проекте есть свой скилл/скрипты для GitLab (например, `gitlab-mr`) — следуй их конвенциям.
    - Скриншоты: `glab api --hostname <host> --method POST projects/:id/uploads -F "file=@<путь>"` → из ответа поле `markdown` вставь в таблицу E2E.
-3. Собери описание в `.claude/work/<ISSUE-ID>/mr.md`.
-4. MR: найди существующий по ветке (`glab mr view <ветка>` или `glab mr list --source-branch <ветка>`). Нет — `glab mr create --source-branch <ветка> --target-branch <база> --title "<ISSUE-ID> <название>" --description "$(cat .claude/work/<ISSUE-ID>/mr.md)" --remove-source-branch --yes` (заголовок, черновик, лейблы, ревьюеры — по конвенции проекта и личных правил). Есть — `glab mr update <iid> --description "$(cat ...)"`.
-5. Связь с YouTrack: ID задачи в заголовке MR; если в задаче ещё нет ссылки на этот MR — через MCP YouTrack добавь комментарий одной строкой «MR: <url>».
+3. Собери свою часть описания в `.claude/work/<ISSUE-ID>/mr.md`. Если в репо есть шаблон MR (`.gitlab/merge_request_templates/Default.md` или другой по правилам проекта) — итоговое описание `mr-full.md` = шаблон без правок (галочки не ставить, `/assign me` и прочие quick actions не вырезать) + пустая строка + `<!-- agent-kit -->` + `mr.md`. Шаблона нет — `mr-full.md` = `mr.md`.
+4. **Title** = заголовок первого коммита ветки, дословно: `git log --reverse --format=%s <база>..HEAD | head -1`. Не составлять из ID и названия.
+5. MR: найди существующий — по ID задачи в title (`glab mr list --search "<ISSUE-ID>"`, ветку после мержа удаляют), иначе по ветке (`glab mr list --source-branch <ветка>`). Нет — `glab mr create --source-branch <ветка> --target-branch <база> --title "<title>" --description "$(cat .claude/work/<ISSUE-ID>/mr-full.md)" --remove-source-branch --yes` (черновик, ревьюеры — по конвенции проекта и личных правил). **Метки не ставь и не снимай**, если пользователь не попросил: они бывают переключателями CI.
+   Есть — обнови только свою часть: возьми текущее описание (`glab mr view <iid> -F json`), всё до `<!-- agent-kit -->` оставь как есть (там шаблон и отметки людей), ниже подставь новый `mr.md`, затем `glab mr update <iid> --description "$(cat <файл>)"`. Не через `glab api -X PUT` — он теряет тело запроса.
+6. Связь с YouTrack: ID задачи в заголовке MR; если в задаче ещё нет ссылки на этот MR — через MCP YouTrack добавь комментарий одной строкой «MR: <url>».
 
 ## Ответ
 Ссылка на MR, создан/обновлён, сколько скриншотов загружено, блокеры.

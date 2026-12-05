@@ -90,8 +90,12 @@ def tools_for(tool, caps):
     return out
 
 
+REVIEW_FORMAT = (KIT / "roles" / "_review-format.md").read_text(encoding="utf-8").strip()
+
+
 def subst(text, tool):
-    return (text.replace("{{E2E_DIR}}", (KIT / "tools" / "e2e").as_posix())
+    return (text.replace("{{REVIEW_FORMAT}}", REVIEW_FORMAT)
+                .replace("{{E2E_DIR}}", (KIT / "tools" / "e2e").as_posix())
                 .replace("{{SKILLS_DIR}}", SKILLS_DIR[tool]))
 
 

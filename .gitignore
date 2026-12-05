@@ -3,3 +3,7 @@ backups/
 .state/
 tools/e2e/node_modules/
 __pycache__/
+.claude/work/
+agent-kit-proposals.md
+analysis-my-mrs.md
+analysis-reviewed-mrs.md

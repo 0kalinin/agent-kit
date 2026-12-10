@@ -1,218 +1,130 @@
-# Общие правила
+# Global Rules
 
-Действуют во всех проектах. Конкретика репозитория (стек, префиксы задач, имена веток) — в его собственном `AGENTS.md` / `CLAUDE.md`; при конфликте выигрывает локальный файл.
+**MANDATORY LANGUAGE:** ALWAYS communicate with the user in Russian (chat, subagent reports, commits, MRs/PRs, YouTrack, Outline). Keep code identifiers, paths, and exact error texts untranslated.
 
-Названия сессий всегда начинать с номера связанной задачи.
+Applies to all projects; repo-local `AGENTS.md`/`CLAUDE.md` wins on conflict. Start session titles with linked issue ID.
 
-**Ссылки в конце сообщения.** При работе с MR/PR, задачами YouTrack, статьями Outline и другими внешними сущностями — в конце каждого сообщения короткий блок со ссылками на все актуальные MR, задачи и статьи, чтобы не искать их по переписке.
+**Links at end of message:** When working with MRs/PRs, YouTrack issues, Outline docs, or external entities, end every message with a short link block to all active MRs, issues, and docs.
 
-## Как писать текст
+## Writing Style («Пиши, сокращай»)
 
-Касается всего, что читает человек: ответы в чате, отчёты субагентов, коммиты, MR, задачи и комментарии в YouTrack, статьи в Outline. Основа — информационный стиль из книги «Пиши, сокращай» (Ильяхов, Сарычева).
+Applies to all human-facing text (chat, subagent reports, commits, MRs, YouTrack, Outline), based on «Пиши, сокращай» (Ильяхов, Сарычева).
 
-**Главное:** убирать воду, а не смысл. Текст короче и проще, но технические факты на месте.
+**Core:** cut fluff, keep meaning & technical facts. Lead with result: user impact / bug fixed. State checks plainly: passed, failed, unchecked (never «проверки выполнены»). Explain technical details by purpose («добавили ID заявки, чтобы ссылка открывала нужный контракт»).
 
-**По умолчанию писать проще, по правилам «Пиши, сокращай».** Это обязательное правило для всех будущих агентов, включая ответы в чате и описания MR/PR.
-- Начинать с результата: что изменилось для пользователя и какой баг исправлен.
-- Описывать проверки прямо: что прошло, что упало, что не проверено. Не подменять результат словами «проверки выполнены».
-- Объяснять технические детали через их смысл: «добавили ID заявки, чтобы ссылка открывала нужный контракт».
-- Перед отправкой убрать повторы, канцелярит и пересказ работы. Сохранить факты, нужные для ревью и повторения проверки.
+**Never omit:** files, classes, methods, tables, branches, issues, `path:line`; exact error text, codes, versions, numbers; bug scenario & repro conditions; risks, limitations, unchecked/undone items; reader actions (manual step, migration, restart, config). If unsure, keep in one line. Quote issue summaries, errors, and command outputs verbatim.
 
-**Никогда не выбрасывать:**
-- имена файлов, классов, методов, таблиц, веток, задач; `path:line`;
-- точный текст ошибки, коды, версии, цифры;
-- сценарий, при котором проявляется баг, и условия воспроизведения;
-- риски, ограничения, что не проверено и что не сделано;
-- что должен сделать читатель: ручной шаг, миграция, перезапуск, настройка.
+**Structure:** conclusion first, details after (first sentence answers: what changed, root cause, or decision needed). One idea per paragraph (1–3 sentences); lists for enumerations; tables for comparisons. Never repeat the question, restate conclusion at end, or narrate search trail («сначала посмотрел…, потом…») unless asked.
 
-Сомневаешься, нужен ли факт, — оставь, но одной строкой. Цитаты (summary задачи, текст ошибки, вывод команды) приводить дословно, не упрощать.
+**Sentences:** short; active voice & direct order («метод возвращает null», not «null возвращается методом»); verbs over verbal nouns («проверить», «падает» vs «осуществить проверку», «происходит падение»); no genitive chains («для обеспечения возможности настройки параметров») or stacked participles.
 
-**Структура:**
-- Сначала вывод, потом детали. Первая фраза отвечает на вопрос читателя: что сделано, в чём причина, что нужно решить.
-- Абзац — одна мысль, 1–3 предложения. Перечисление — списком. Сравнение по нескольким признакам — таблицей.
-- Не пересказывать вопрос. Не повторять вывод в конце. Не описывать ход работы («сначала посмотрел…, потом…»), если не просили, — нужен результат.
+**Russian stop-words — delete or replace with facts:**
+- filler: «следует отметить», «стоит сказать», «по сути», «в целом», «собственно», «на самом деле»;
+- qualifiers: «очень», «значительно», «существенно», «эффективный», «надёжный», «удобный», «оптимальный» → facts («с 800 до 120 мс»);
+- bureaucratese: «осуществлять», «производить», «являться», «данный», «в рамках», «в целях», «в связи с тем, что», «имеет место»;
+- vague: «некоторые», «ряд», «в определённых случаях» → name specifically or «не проверял»;
+- modals: «позволяет реализовать», «можно сделать» → «реализует», «делает»;
+- clichés: «отличный вопрос», «давайте разберёмся», «надеюсь, это поможет», «если будут вопросы — пишите».
+Never translate or paraphrase code identifiers.
 
-**Предложения:**
-- Короткие. Длинное предложение разбить на два.
-- Прямой порядок и действительный залог: «метод возвращает null», а не «null возвращается методом».
-- Глагол вместо отглагольного существительного: «проверить», а не «осуществить проверку»; «падает», а не «происходит падение».
-- Без цепочек родительных падежей («для обеспечения возможности настройки параметров») и нагромождения причастных оборотов.
+**Honesty:** facts over assessments («исправил NRE в `OrderService.Save` при пустом `Client`», not «исправил проблему»). Call partial work partial. State uncertainty once where applicable.
 
-**Стоп-слова — удалить или заменить фактом:**
-- вводные и паразиты: «следует отметить», «стоит сказать», «по сути», «в целом», «собственно», «на самом деле»;
-- оценки и усилители без фактов: «очень», «значительно», «существенно», «эффективный», «надёжный», «удобный», «оптимальный». Вместо «значительно быстрее» — «с 800 до 120 мс»;
-- канцелярит: «осуществлять», «производить», «являться», «данный», «в рамках», «в целях», «в связи с тем, что», «имеет место»;
-- неопределённость: «некоторые», «ряд», «в определённых случаях» — назвать, какие именно. Не знаешь — так и написать: «не проверял»;
-- лишняя модальность: «позволяет реализовать», «можно сделать» → «реализует», «делает»;
-- штампы и пустая вежливость: «отличный вопрос», «давайте разберёмся», «надеюсь, это поможет», «если будут вопросы — пишите».
+**Example:** Bad: «В рамках данной задачи была осуществлена доработка механизма валидации, что позволило существенно повысить надёжность обработки входящих данных». Good: «`BookingValidator` теперь отклоняет бронь, где выезд раньше заезда. Раньше такая бронь сохранялась и ломала отчёт по загрузке».
 
-Термины и имена из кода не переводить и не заменять описаниями.
+**Pre-send check:** (1) cut removable words; (2) clear without session context; (3) all "Never omit" facts present.
 
-**Честность:**
-- Факт вместо оценки: не «исправил проблему», а «исправил NRE в `OrderService.Save` при пустом `Client`».
-- Частично сделанное называть частично сделанным.
-- Неуверенность указывать один раз и там, где она есть, а не в каждой фразе.
+## Voice Mode Style
 
-**Пример.**
-Было: «В рамках данной задачи была осуществлена доработка механизма валидации, что позволило существенно повысить надёжность обработки входящих данных».
-Стало: «`BookingValidator` теперь отклоняет бронь, где выезд раньше заезда. Раньше такая бронь сохранялась и ломала отчёт по загрузке».
+Active voice chats ONLY (incl. TTS): user prefers simple, cocky, aggressively blunt/street Russian with profanity (дерзкая, агрессивно-хабалистая подача с матом; мат допустим часто, без ограничения «без перебора»). Keep clarity, technical accuracy, usefulness; no threats, humiliation, or harassment. Never apply to text chat, code, docs, commits, MRs/PRs, or messages to others.
 
-**Перед отправкой** перечитать и проверить:
-1. Можно убрать слово или предложение без потери смысла? — убрать.
-2. Поймёт ли коллега без контекста этой сессии?
-3. Все ли технические факты из списка «Никогда не выбрасывать» на месте?
+## Development & Agents
 
-## Манера общения в голосовом режиме
+- **Precedence:** project instructions (`AGENTS.md`, `CLAUDE.md`, project agent rules) > personal rules. Ask on conflict between instructions and task — never decide silently.
+- **TDD default:** tests from requirements first (Red) → implementation (Green) → refactor.
+- **Delegation:** large codebase search/reading, test runs, log parsing via subagents (`codebase-explorer`, `test-runner`, etc.) to keep main context clean. Do small edits directly.
+- **Task workspace:** `.claude/work/<ISSUE-ID>/` (gitignored, shared across tools).
+- **Before completion:** `requirements-review` & `e2e` with screenshots per verifiable AC are mandatory.
+- **Commandless pipelines (pick by intent):** solve/fix task or bug (ID, link, text) → `deliver-task`; e2e/stand check → `e2e`; review own branch → `review-mr`; review others' MR (link, number, re-review) → `review-mr-external`; fix/reply to review comments on own MR («поправь по замечаниям», «посмотри комментарии в MR») → `address-review`. If in-progress task has open MR threads, `deliver-task` routes them to `address-review`.
+- **Kit drives process, project sets rules:** kit skills/roles run tasks, reviews, e2e, and review replies even if repo has overlapping agents (`coder`, `reviewer`, `mr-review`, `qa-e2e`, `tech-design`) — never call duplicating project agents. Use repo rules (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/`), scripts, and tool skills (stand, build, migrations, GitLab, YouTrack) instead of ad-hoc commands. On conflict, project wins — note in one line to user, don't resolve silently. Where project is silent, kit rules apply.
+- Delivering via `deliver-task` authorizes commits, pushing own branch, and creating MR in the pipeline; merge, approve, and force-push still need explicit request.
+- **Drive to green:** "run tests" means build & tests green. Fix self-fixable blockers (missing restore, busy port); ask if human needed. Never bypass (no single-project build instead of solution, no skipped checks). Pre-existing red in untouched code: mark "было до задачи" and ask — don't fix silently or claim as yours.
+- **Tool failure** (script, MCP, CLI): max 3 retries, then stop with exact error. Bypass skill/MCP via ad-hoc command only with consent.
+- **Tests before "done":** before reporting ready, committing, or pushing, inspect every added/changed test method across full diff (staged, unstaged, untracked): action under test on its own line (not inside assert); assertions after; one test = one case. Green run doesn't replace this check. Report checked method count. Add `// Arrange / Act / Assert` comments if repo uses them.
 
-Только во время активного голосового разговора пользователь предпочитает простую, дерзкую, агрессивно-хабалистую подачу с нецензурной лексикой. Мат допустим часто и без искусственного ограничения «без перебора». Сохранять ясность, техническую точность и полезность ответа; не переходить к угрозам, унижению или травле.
+## Local Stand
 
-Это постоянное предпочтение для голосового режима, включая ответы, предназначенные для озвучивания. На обычные письменные чаты, код, документы, коммиты, MR/PR и сообщения другим людям оно не распространяется: там действуют правила письменного стиля выше.
+- Leave stand running after yourself unless asked (next step needs it). Stop via project script or `docker compose stop`. **Never** `docker compose down` or `-v` (wipes anonymous-volume DB even without `-v`).
+- Never edit stand data to hide symptoms (clearing `date_deleted`, faking status). On empty list on clean stand, check DB via SQL first. List verification seed data in report.
 
-## Разработка и агенты
+## Windows Environment
 
-- **Приоритет инструкций:** проектные (`AGENTS.md`, `CLAUDE.md`, правила в папке агента проекта) > эти личные. Противоречие инструкций и задачи — не решать молча, спросить.
-- **TDD по умолчанию:** сначала тесты по требованиям (Red), потом реализация (Green), потом рефакторинг.
-- **Делегирование:** чтение и поиск по большому объёму кода, прогон тестов и разбор логов — всегда через субагентов (`codebase-explorer`, `test-runner` и др.), чтобы не засорять основной контекст. Мелкие правки — самому, без делегирования.
-- **Рабочие файлы задач** — в `.claude/work/<ISSUE-ID>/` (папка в .gitignore проекта). Путь общий для всех инструментов.
-- **Перед завершением задачи** обязательны requirements-review и e2e со скриншотами по каждому проверяемому AC.
-- **Пайплайн без команд:** просьба решить/сделать/исправить задачу или баг (по ID, ссылке или словами) → скилл `deliver-task`; просьба провести e2e/проверить на стенде → `e2e`; проверить свою ветку → `review-mr`; сделать ревью чужого MR (ссылка, номер, повторный круг после правок) → `review-mr-external`; поправить или ответить по замечаниям к своему MR (ссылка на свой MR с тредами, «посмотри комментарии», «поправь по ревью») → `address-review`. Если задача уже в работе и у её MR есть незакрытые треды — `deliver-task` передаёт их в `address-review`. Скилл выбирать самому по смыслу просьбы, явная команда не нужна.
-- **Кит ведёт процесс, проект задаёт правила.** Задачу, ревью, e2e и ответы на замечания ведут скиллы кита и их роли — и в проектах, где есть свои агенты для тех же шагов (например, `coder`, `reviewer`, `mr-review`, `qa-e2e`, `tech-design`): проектных агентов, дублирующих шаг кита, не вызывать. Из проекта внутри пайплайна кита брать: правила (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/` и т. п.), скрипты и скиллы-инструменты (стенд, сборка, миграции, GitLab, YouTrack) — вместо своих команд. Правила кита не должны противоречить правилам проекта: при противоречии выигрывает проект, а противоречие — одной строкой пользователю, не решать молча. Там, где проект молчит, действуют правила кита.
-- Просьба сделать задачу через `deliver-task` — это и просьба на коммиты, push своей ветки и создание MR в рамках пайплайна. Merge, approve и force-push — по-прежнему только по отдельной просьбе.
-- **Доводить до зелёного.** «Прогони тесты» — значит довести сборку и тесты до зелёного. Блокер, который снимается самому (не хватает restore, занят порт), — снять; нужен человек — спросить. Не обходить: не собирать по одному проекту вместо solution, не пропускать проверки. Красное в коде, который задача не трогала, — пометить «было до задачи» и спросить, не чинить молча и не выдавать за своё.
-- **Сбой инструмента** (скрипт, MCP, CLI): не больше 3 повторов, затем стоп и отчёт с текстом ошибки. Обходить скилл или MCP самодельной командой — только с согласия.
-- **Тесты перед «готово».** Перед сообщением о готовности, коммитом и push прочитать каждый добавленный или изменённый тестовый метод по всему диффу ветки (включая staged, unstaged и untracked): проверяемое действие — отдельной строкой, не внутри ассерта; проверки — после него; один тест — один кейс. Зелёный прогон эту проверку не заменяет. В отчёте — сколько методов проверено. Комментарии `// Arrange / Act / Assert` — если так принято в проекте.
+- Forward slashes in command path args. Run `subst`, services, registry via PowerShell.
+- `Get-Content` without `-Encoding utf8` corrupts Cyrillic; write files with explicit UTF-8.
+- On `MSB3030` or worktree long-path errors, map short path (`subst W: <path>`) and build there.
+- Never run Node via `cmd.exe` (`shell: true`): it expands `%VAR%` in args (e.g. SQL `like '%path%'`).
 
-## Локальный стенд
+## Model Economy
 
-- Стенд после себя не гасить, если не просили: он нужен следующему шагу. Гасить — скриптом проекта или `docker compose stop`. **Никогда** `docker compose down` и `-v`: база в анонимном томе теряется даже без `-v`.
-- Не править данные стенда, чтобы ушёл симптом (снять `date_deleted`, подменить статус): это прячет причину. Пустой список на чистом стенде — сначала проверить данные SQL. Заведённые для проверки данные — перечислить в отчёте.
+Classes: `strong` (plan, requirements check), `balanced` (impl, tests, code review), `fast` (search, test runs, logs, templated MR). Tool models: `models.yaml`.
 
-## Окружение Windows
+- Never use top-tier marathon flagships by default: only on direct request or escalation after 2 failed `strong` tries.
+- Default effort: `medium`. `high` only for planning & requirements check. Never auto-select above `high`.
+- Mechanical work → always `fast`.
+- **Simple task** (ALL required): no new/changed business logic (rules, math, statuses, permissions); no migrations or public contract changes; ≤ 3 production files in one layer; unambiguous requirements. If unsure → regular. Simple tasks call `lite_class` roles at that class; `requirements-analyst` & business-logic steps never downgrade.
+- **Escalation:** 2 consecutive failures or review logic blocker → next class (`fast` → `balanced` → `strong`), resume from current state; log in one line in `plan.md`.
 
-- Пути в аргументах команд — с прямыми слэшами. `subst`, службы, реестр — через PowerShell.
-- `Get-Content` без `-Encoding utf8` портит кириллицу при просмотре; запись — с явной кодировкой UTF-8.
-- `MSB3030` и ошибки длинного пути в worktree — подставить короткий путь (`subst W: <путь>`) и собирать оттуда.
-- Node-скрипты на Windows не запускать через `cmd.exe` (`shell: true`): он подставляет `%VAR%` в аргументы, например в SQL `like '%path%'`.
+## Code Changes
 
-## Экономия моделей
+1. **Minimal diff:** no unrelated refactoring/cleanup; propose out-of-scope edits separately.
+2. **Match local style:** follow adjacent code (naming, comments, idioms); don't cross module boundaries between modern and legacy styles.
+3. **Never edit generated code:** `*.Designer.cs`, `*.g.cs`, ORM schemas (`.edmx` etc.), generated API clients, migration snapshots, lock files (unless explicitly asked, knowing regen overwrites). Extend via `partial class`, inheritance, hooks.
+4. **Never mix competing stacks:** separate DI containers, buses, ORMs, or UI frameworks are intentional boundaries.
+5. **Never commit secrets:** passwords, tokens, `*.local.config`, real-data configs. Never print tokens to console.
+6. **Comments explain "why", not "what":** only when non-obvious. **Never put issue, bug, or MR IDs in code** (those belong in git/tracker).
+7. **Avoid new `static` members/singletons** by default (except extension methods), unless repo differs.
+8. **No markdown docs or READMEs** unless requested.
+9. **Never suppress checks:** no `#pragma warning disable`, `NoWarn`, `.editorconfig` `severity = none`, `--no-verify`, or CI-muting MR labels. Fix analyzer warnings; ask on suspected false positives. Don't edit `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig` without approval.
+10. **Long ops & multi-instance:** run long jobs via project background-job infra (no `Task.Run`/fire-and-forget in HTTP requests). `lock`/`SemaphoreSlim` don't sync multiple instances — use distributed/inter-process locks and re-check state after lock.
 
-Классы моделей: `strong` (план, проверка требований), `balanced` (реализация, тесты, ревью кода), `fast` (поиск по коду, прогон тестов, разбор логов, MR по шаблону). Конкретные модели для каждого инструмента — в `models.yaml` agent-kit.
+## Issues, Branches, Commits, MR
 
-- Самые дорогие «флагманы для марафонов» не использовать по умолчанию: только по прямой просьбе пользователя или как эскалация после 2 неудачных итераций на `strong`.
-- Уровень рассуждения по умолчанию — `medium`. `high` — только для планирования и проверки требований. Уровни выше `high` — никогда автоматически.
-- Механическая работа — всегда классу `fast`.
-- **Простая задача** — выполнены ВСЕ условия: нет новой или изменённой бизнес-логики (правила, расчёты, статусы, права); нет миграций и изменений публичных контрактов; ≤ 3 production-файлов в одном слое; требования однозначны. Сомнение — «обычная». Для простой задачи роли с `lite_class` вызываются на этом классе; `requirements-analyst` и шаги с бизнес-логикой не понижаются никогда.
-- **Эскалация:** 2 провала подряд или блокер ревью по логике → следующий класс (`fast` → `balanced` → `strong`), продолжить с текущего состояния. Факт записать одной строкой в `plan.md`.
+**Read tracker issue first:** summary, type, status, tags, version fields, description, comments, parent issues. Never ignore unreadable links (Rocket.Chat, external trackers, attachments) — warn requirements may live there.
 
-## Изменения кода
+**Branch:** prefix & name per repo rules with issue ID (`git branch -r` / `git log`, never assume from another repo). Base & target follow repo rules (e.g. version field), not issue type. Fallback: regular task from main dev branch; hotfix from release line with MR back. Ask if unclear.
 
-1. **Минимальный diff.** Не рефакторить несвязанный код, не «причёсывать» вокруг правки. Всё, что выходит за рамки задачи, — предложить отдельно, а не делать заодно.
-2. **Стиль окружения.** Писать так, как написан соседний код: именование, плотность комментариев, идиомы. Не тащить современные практики в legacy-части и наоборот — в одном репозитории разные модули могут жить по разным соглашениям.
-3. **Не трогать генерируемый код**: `*.Designer.cs`, `*.g.cs`, ORM-схемы (`.edmx` и подобные), сгенерированные API-клиенты, снапшоты миграций, lock-файлы. Только по явной просьбе и с пониманием, что перегенерация это затрёт. Расширять — механизмами, предусмотренными для этого (`partial class`, наследование, хуки), а не правкой артефакта.
-4. **Не смешивать конкурирующие стеки.** Если в разных частях репо разные DI-контейнеры, шины, ORM или UI-фреймворки — это осознанная граница, а не недоделка. Не переносить паттерны через неё.
-5. **Секреты не коммитить**: пароли, токены, `*.local.config` и прочие локальные конфиги с реальными данными. Не выводить значения токенов в консоль.
-6. **Комментарии — про «почему», не про «что».** Только там, где мотив неочевиден. Не комментировать очевидные правки. **Не ссылаться в коде на номера задач, багов и MR** — эта история живёт в git и трекере.
-7. **Новые static-члены и синглтоны** — по умолчанию избегать (кроме extension-методов); если в репо принято иначе, следовать репо.
-8. **Не создавать markdown-доки и README**, если пользователь не просил.
-9. **Не отключать проверки**: ни `#pragma warning disable`, ни `NoWarn`, ни `severity = none` в `.editorconfig`, ни `--no-verify`, ни меток, гасящих проверки MR. Предупреждение анализатора — исправить код. Похоже на ложное срабатывание — спросить. `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig` без согласования не менять.
-10. **Долгие операции и несколько экземпляров.** Долгая работа — через инфраструктуру фоновых задач проекта, а не `Task.Run`/fire-and-forget в HTTP-запросе. `lock`/`SemaphoreSlim` не координируют несколько экземпляров сервиса — нужна межпроцессная блокировка; состояние проверять после её захвата.
+**Protected branches (direct commits):** `master`/`main` — **Never** (MR only); `develop` — no by default (chore infra/docs/config only with explicit approval); `release/*` — no (own branch + MR). Tasks/bugs always on own branch.
 
-## Задачи, ветки, коммиты, MR
+**First commit closes issue:** `<verbatim tracker summary> #<issueId> <close command>` (`Fixed`/`fixed` per repo `git log`). Multiple issues: `#ID-1 Fixed #ID-2 Fixed`. Never bare `#id Fixed`; never paraphrase summary. Intermediate commits: brief, **without** close command. Tracker may block closing if required fields (e.g. Story Points) are empty.
 
-**Перед началом работы прочитать issue в трекере**: summary, тип, статус, теги, поля версии, описание, комментарии и родительские задачи. Ссылки, которые не удалось открыть (Rocket.Chat, внешние трекеры, вложения), не игнорировать: сказать, что там может быть требование.
+**MR:** set Title **explicitly** equal to first commit headline (auto-fill uses commit message only on 1-commit branches, else humanizes branch name). Description: keep `.gitlab/merge_request_templates/Default.md` intact as first block if present, add yours below; on update, edit only your part. Never touch MR labels (can toggle CI).
 
-**Ветка.** Префикс и имя — по правилу проекта, идентификатор задачи в имени. Конкретную схему брать из правил и истории репо (`git branch -r`, `git log`), а не по аналогии с соседним проектом. Базовую и целевую ветку определяет правило проекта (например, поле версии задачи), а не тип задачи. Правила нет: обычная задача — от основной ветки разработки; хотфикс — от релизной линии, и MR обратно в ту же линию. Если непонятно, от чего ветвиться, — спросить.
+**Pre-commit check:** scan added lines (incl. XML-doc, test names, `DisplayName`) for issue IDs/links: `git diff --cached -U0 | grep -E '^\+.*[A-Z]{2,}-[0-9]+'`. Remove or confirm not an issue ID.
 
-**Прямые коммиты в защищённые ветки:**
+**Explicit request required for:** commit, push, MR creation, merge, approve, amend of pushed commits (one approval doesn't cover the next, except `deliver-task` pipeline above). After rebase: `git push --force-with-lease`, never `--force`; never force-push shared branches.
 
-| Ветка | Прямой коммит |
-|---|---|
-| `master` / `main` | **Никогда.** Только через MR. |
-| `develop` | По умолчанию нет. Допустим только chore (инфра, доки, конфиги) и только по явному согласованию. |
-| `release/*` | Нет. Через отдельную ветку + MR. |
+## Code Review
 
-Задачи и баги — всегда в своей ветке, никогда напрямую в общие.
+- Read full diff + context (defects often occur where adjacent lines broke).
+- Report real defects: wrong behavior, lost errors, races, N+1, leaks, broken boundaries. Style only if breaking repo rules.
+- Include concrete repro scenario per comment; mark guesses explicitly if none.
+- Never approve or merge without explicit request.
 
-**Первый коммит ветки закрывает задачу в трекере:**
+## Database Schema & Data
 
-```
-<дословный summary из трекера> #<issueId> <команда закрытия>
-```
+- Schema changes only via versioned migrations/patches per repo naming, never manual edits.
+- Aim for idempotency and safe re-runs.
+- Approve destructive changes (drop, lossy type, bulk update) before writing.
+- Never edit production data directly without an explicit task.
 
-Слово команды и его регистр — по конвенции репо (в разных репозиториях встречаются `Fixed` и `fixed`); смотреть `git log`. Несколько задач — отдельная команда на каждый id: `#ID-1 Fixed #ID-2 Fixed`. Не писать голое `#id Fixed` без названия. Summary брать дословно, не пересказывать. Промежуточные коммиты — свободно и кратко, **без** команды закрытия.
+## Quirco MCP & Infrastructure
 
-Учесть: трекер может не пустить задачу в закрытый статус, пока не заполнены обязательные поля (например Story Points).
+For `git.quirco.com` repos. User-level MCP servers work everywhere. Tokens come from env vars — never hardcode, print (`echo $env:…`), or commit.
 
-**MR.** Title задавать **явно**, равным заголовку первого коммита. На автоподстановку не полагаться: она берёт сообщение коммита только когда в ветке ровно один коммит, иначе подставляет «очеловеченное» имя ветки.
-
-Описание MR: если в репо есть шаблон (`.gitlab/merge_request_templates/Default.md`) — он первым блоком, без правок; свой текст — ниже. При обновлении описания менять только свою часть. Метки MR агент не ставит и не снимает: они бывают переключателями CI.
-
-**Перед коммитом** проверить добавленные строки на номера задач и ссылки трекера, включая XML-doc, имена тестов и `DisplayName`: `git diff --cached -U0 | grep -E '^\+.*[A-Z]{2,}-[0-9]+'`. Совпадение — убрать или убедиться, что это не номер задачи.
-
-**Только по явной просьбе пользователя:** коммит, push, создание MR, merge, approve, amend уже запушенного. Одобрение одного внешнего действия не распространяется на следующее. После rebase — `git push --force-with-lease`, никогда `--force`; в shared-ветки force-push не делать вовсе.
-
-## Ревью
-
-- Читать дифф целиком, включая контекст вокруг изменённых строк, — дефект часто не в добавленных строках, а в том, что рядом перестало быть верным.
-- Сообщать о реальных дефектах: некорректное поведение, потерянные ошибки, гонки, N+1, утечки, поломанные границы модулей. Стилистику — только если она нарушает принятое в репо соглашение.
-- Для каждого замечания приводить конкретный сценарий, при котором оно проявляется. Без сценария это догадка — так и помечать.
-- Не аппрувить и не мержить без явной просьбы.
-
-## Схема БД и данные
-
-- Изменения схемы — только версионированными миграциями/патчами по принятой в репо схеме именования, не ручной правкой.
-- Стремиться к идемпотентности и безопасному повторному прогону.
-- Деструктивные изменения (drop, тип с потерей данных, массовый update) — согласовывать до написания.
-- Production-данные не править «в лоб» без явной задачи.
-
-## MCP-инфраструктура Quirco
-
-Относится к репозиториям на `git.quirco.com`. Серверы подключены на уровне `user` — доступны в любом проекте без настройки. Токены подставляются из переменных окружения: не хардкодить в конфигах, не выводить в консоль (`echo $env:…`), не коммитить.
-
-| Сервис | Подключение | Переменная | Статус |
-|---|---|---|---|
-| YouTrack | HTTP `https://youtrack.quirco.com/mcp` | `YOUTRACK_TOKEN` | ✅ работает |
-| Outline | stdio `outline-mcp-server` (npx) | `OUTLINE_API_KEY` | ✅ работает |
-| GitLab | — (шлюз `mcpgit.quirco.com` сломан) | `GITLAB_TOKEN` | ❌ через `glab` |
-
-Outline намеренно подключён не по командному HTTP-эндпоинту: у `https://outline.quirco.com/mcp` нет инструментов поиска (`search_documents`, `ask_documents`, `get_document`), у npx-сервера они есть. Взамен на HTTP есть `fetch`, `create_attachment`, `list_comments` — если понадобятся, эндпоинт рабочий.
-
-**GitLab MCP не использовать.** Шлюз отдаёт `403 {"error":"Host header is not allowed"}` — на нём не выставлены `MCP_SERVER_URL`/`MCP_ALLOWED_HOSTS`. Это серверная misconfiguration, с клиента не чинится, диагностировать заново не нужно. Нативный `git.quirco.com/api/v4/mcp` тоже 403 (у PAT нет scope `mcp`).
-
-Вместо GitLab MCP — CLI **`glab`** (установлен, авторизован как `akalinin`) или REST `https://git.quirco.com/api/v4/`. Рецепты и разбор ошибок — в скилле **`quirco-mcp`**.
-
-Канонический конфиг команды и исходные правила — `.cursor/mcp.json`, `AGENTS.md` и `.cursor/rules/` в репозитории `sanatorium-desktop/sanatorium-dev`.
-
-### Rocket.Chat
-
-Если задача ссылается на переписку в `rocketchat.quirco.com`, читать сообщения и соответствующий тред через скилл `rocketchat` (установлен в Codex: `~/.codex/skills/rocketchat/`). Авторизация хранится в Windows User environment: `ROCKETCHAT_AUTH_TOKEN`, `ROCKETCHAT_USER_ID`, `ROCKETCHAT_URL`; значения не выводить и не переносить в файлы. Текущий доступ — REST API; нативный MCP для этой учётной записи вернул 403. Чтение доступно в пределах прав пользователя. Отправка сообщений не разрешена без отдельной просьбы.
-
-### SonarQube
-
-`https://sonarqube.quirco.com` — статический анализ, гоняется в CI (`dotnet-sonarscanner`). MCP-сервера нет,
-ходить через REST `api/v2/` и легаси `api/`. Токен пользователя — в `SONAR_TOKEN`, адрес — в `SONAR_HOST_URL`
-(переменные окружения уровня `User`, видны во всех проектах). Авторизация — Basic с токеном вместо логина
-и пустым паролем:
-
-```bash
-curl -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/authentication/validate"
-```
-
-Токен персональный (`squ_…`), выпускается в `/account/security`. В конфиги и `sonar-project.properties`
-не хардкодить, в консоль не выводить, в CI брать из переменных проекта GitLab.
-
-### Внутренние пакеты `Quirco.*`
-
-- Поведение пакета (`quirco.cqrs`, `Quirco.Cqrs.Blazor`, `Quirco.Cqrs.DataMigration` и др.) не угадывать по сигнатурам — читать исходник той версии, что подключена: версия из `Directory.Packages.props`, тег `v<версия>` в репозитории пакета (не `master`), либо `~/.nuget/packages/<пакет>/<версия>/`.
-- Дефект базового механизма пакета не обходить локально в одном проекте — сказать пользователю. MR в пакет — только с его разрешения: title как у основного MR, перекрёстные ссылки между MR, подъём версии пакета в основном MR.
-
-### SonarQube в пайплайне
-
-Пайплайн MR может быть красным из-за внешнего статуса SonarQube при зелёных джобах. Проверять `glab api projects/:id/repository/commits/<sha>/statuses`, а не только джобы.
-
-### Известные различия между репозиториями
-
-| Репозиторий | Задачи | Ветки | Закрытие |
-|---|---|---|---|
-| `sanatorium-desktop/sanatorium-dev` | `sanatorium-*`, `SMA-*`, `DOPS-*` | `bug/<id>`, `feature/<id>` | `Fixed` |
-| `sanatorium/sanatorium-web-backend` | `SW-*`, `LOG-*` | `feature/<ID>`; `hotfix/<ID>`, если цель `main`; цель — по Fix version (new) | `fixed` (регистр не важен) |
+- **YouTrack:** HTTP `https://youtrack.quirco.com/mcp`, `YOUTRACK_TOKEN` — ✅ works.
+- **Outline:** stdio `outline-mcp-server` (npx), `OUTLINE_API_KEY` — ✅ works. Uses npx intentionally: team HTTP `https://outline.quirco.com/mcp` lacks search tools (`search_documents`, `ask_documents`, `get_document`), though HTTP works for `fetch`, `create_attachment`, `list_comments`.
+- **GitLab MCP — never use:** `mcpgit.quirco.com` returns `403 {"error":"Host header is not allowed"}` (missing `MCP_SERVER_URL`/`MCP_ALLOWED_HOSTS`, don't re-diagnose); native `git.quirco.com/api/v4/mcp` is 403 (PAT lacks `mcp`). Use `glab` CLI (`akalinin`) or REST `https://git.quirco.com/api/v4/` (`GITLAB_TOKEN`; recipes in `quirco-mcp` skill).
+- Canonical team config/rules: `.cursor/mcp.json`, `AGENTS.md`, `.cursor/rules/` in `sanatorium-desktop/sanatorium-dev`.
+- **Rocket.Chat:** for `rocketchat.quirco.com` links, read via `rocketchat` skill (`~/.codex/skills/rocketchat/`). Auth in Windows User env (`ROCKETCHAT_AUTH_TOKEN`, `ROCKETCHAT_USER_ID`, `ROCKETCHAT_URL`); never print or copy to files. Uses REST API (native MCP returned 403). Read-only; sending needs explicit request.
+- **SonarQube:** `https://sonarqube.quirco.com` (CI `dotnet-sonarscanner`). REST `api/v2/` or `api/`, Basic auth `curl -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/authentication/validate"` (`SONAR_TOKEN` `squ_…`, `SONAR_HOST_URL` in User env; never hardcode/print; CI uses GitLab vars). External SonarQube commit status can fail MR pipeline despite green jobs — check `glab api projects/:id/repository/commits/<sha>/statuses`.
+- **Internal `Quirco.*` packages:** don't guess behavior (`quirco.cqrs`, `Quirco.Cqrs.Blazor`, `Quirco.Cqrs.DataMigration`, etc.) — read exact version source from `Directory.Packages.props` at tag `v<version>` (not `master`) or `~/.nuget/packages/<pkg>/<version>/`. Don't work around base defects locally — tell user. Package MR needs user approval: same title as main MR, cross-links, version bump in main MR.
+- **Repo conventions:** `sanatorium-desktop/sanatorium-dev` (`sanatorium-*`, `SMA-*`, `DOPS-*` → `bug/<id>`, `feature/<id>`, `Fixed`); `sanatorium/sanatorium-web-backend` (`SW-*`, `LOG-*` → `feature/<ID>`, `hotfix/<ID>` if target `main`, target by Fix version (new), `fixed` case-insensitive).

@@ -35,6 +35,21 @@ def sha(p):
     return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def check_antigravity_duplicates(dst):
+    """Предупреждает о посторонних AGENTS.md/GEMINI.md в rules/ и plugins/, съедающих общий бюджет правил."""
+    dups = []
+    for sub in ("rules", "plugins"):
+        root = dst / sub
+        if not root.exists():
+            continue
+        for name in ("AGENTS.md", "GEMINI.md"):
+            dups.extend(sorted(root.rglob(name)))
+    if dups:
+        print("⚠ Найдены дополнительные файлы правил в Antigravity — они тратят общий бюджет 20 000 токенов (defaultRulesBudget) и могут вытеснить главный AGENTS.md:")
+        for p in dups:
+            print(f"  - {p} ({p.stat().st_size} B)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tool", required=True, choices=sorted(TARGET))
@@ -110,6 +125,8 @@ def main():
     state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=1), encoding="utf-8")
     if backup_root.exists():
         print(f"Бэкап: {backup_root}")
+    if a.tool == "antigravity":
+        check_antigravity_duplicates(dst)
     print("Готово.")
 
 

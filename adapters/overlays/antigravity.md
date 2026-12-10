@@ -1,6 +1,4 @@
+### Chat & Conversation Formatting
 
-### Оформление чата и диалогов
-
-- **Эмодзи в чате.** Умеренно использовать эмодзи в ответах, чтобы повышать читаемость и выделять пункты, статусы и приоритеты (например: ✅, ⚠️, 🔴, 📌, 🔗). Не перегружать текст.
-- **Названия диалогов.** Задавать понятные названия диалогам через скилл `conversations` (`UpdateConversation` → `annotations.title`). Если диалог связан с задачей, использовать паттерн `[FEATURE/BUG/REVIEW] #[TASK-NO] [TASK NAME]` (например: `[BUG] #SW-1234 Ошибка расчёта скидки`).
-
+- **Emojis in chat:** Use emojis moderately in replies to improve readability and highlight items, statuses, and priorities (e.g., ✅, ⚠️, 🔴, 📌, 🔗). Don't overload text.
+- **Conversation titles:** Set clear conversation titles via the `conversations` skill (`UpdateConversation` → `annotations.title`). For task-linked conversations, use `[FEATURE/BUG/REVIEW] #[TASK-NO] [TASK NAME]` (e.g., `[BUG] #SW-1234 Ошибка расчёта скидки`).

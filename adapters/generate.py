@@ -91,6 +91,7 @@ def tools_for(tool, caps):
 
 
 REVIEW_FORMAT = (KIT / "roles" / "_review-format.md").read_text(encoding="utf-8").strip()
+DELEGATION = (KIT / "roles" / "_delegation.md").read_text(encoding="utf-8").strip()
 
 
 def subst(text, tool):
@@ -120,6 +121,19 @@ def resolve(models, tool, meta, lite=False):
     if tool == "antigravity":
         return {"model": c["tier"], "effort": None, "class": cls}
     return {"model": c.get("model", "inherit"), "effort": None, "class": cls}
+
+
+# ---------- внешние исполнители ----------
+def external_table(tool, models):
+    d, own = models["delegation"], models["tools"][tool]["family"]
+    rows = ["| Для чего | Провайдер (`providerInstanceId`) | Модель | `options` | Файл роли |", "|---|---|---|---|---|"]
+    for key, label in (("write_simple", "тесты и код, «простая»"), ("write", "тесты и код, «обычная»"),
+                       ("review", "`code-reviewer`")):
+        for c in d[key]:
+            if c["family"] != own:
+                p = d["providers"][c["family"]]
+                rows.append(f"| {label} | {p['instance']} | {c['model']} | {c['options']} | `{p['role_file']}` |")
+    return "\n".join(rows)
 
 
 def has_lite_agents(tool):
@@ -242,7 +256,9 @@ def render_skill(tool, path, text, models, roles):
     if path.name == "SKILL.md":
         meta, body = miniyaml.frontmatter(text)
         how, restore = DOWNGRADE[tool]
-        body = (body.replace("{{MODEL_TABLE:review}}", review_table(tool, models, roles))
+        body = (body.replace("{{DELEGATION}}", DELEGATION)
+                    .replace("{{EXTERNAL_TABLE}}", external_table(tool, models))
+                    .replace("{{MODEL_TABLE:review}}", review_table(tool, models, roles))
                     .replace("{{MODEL_TABLE}}", model_table(tool, models, roles))
                     .replace("{{DOWNGRADE_HOW}}", how).replace("{{RESTORE_HOW}}", restore))
         if tool not in ("claude", "kimi"):

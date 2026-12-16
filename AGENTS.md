@@ -71,6 +71,7 @@ Classes: `strong` (plan, requirements check), `balanced` (impl, tests, code revi
 - Default effort: `medium`. `high` only for planning & requirements check. Never auto-select above `high`.
 - Mechanical work → always `fast`.
 - **Simple task** (ALL required): no new/changed business logic (rules, math, statuses, permissions); no migrations or public contract changes; ≤ 3 production files in one layer; unambiguous requirements. If unsure → regular. Simple tasks call `lite_class` roles at that class; `requirements-analyst` & business-logic steps never downgrade.
+- **Executor by plan detail:** main session makes all decisions in `plan.md`; who writes tests and code depends on plan completeness and risk (table in `deliver-task`). Another model family only if the session can delegate to it (`delegate_task`); otherwise current subscription.
 - **Escalation:** 2 consecutive failures or review logic blocker → next class (`fast` → `balanced` → `strong`), resume from current state; log in one line in `plan.md`.
 
 ## Code Changes

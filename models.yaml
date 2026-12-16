@@ -8,8 +8,34 @@ policy:
   never_auto_effort: [xhigh, max, ultra]
   escalation: fast -> balanced -> strong после 2 провалов подряд; факт записать в plan.md
 
+# Внешние исполнители: модели другого семейства через delegate_task (T3 Code).
+# Генератор убирает строки семейства самого инструмента; берётся первая доступная. Нет ни одной — нативные субагенты.
+delegation:
+  verified_at: 2026-12-16
+  providers:
+    google: {instance: antigravity, role_file: "~/.gemini/config/agents/<роль>/agent.md"}
+    openai: {instance: codex, role_file: "~/.codex/agents/<роль>.toml"}
+    anthropic: {instance: claudeAgent, role_file: "~/.claude/agents/<роль>.md"}
+  # Тесты и код по полному плану, «простая» задача.
+  write_simple:
+    - {family: google, model: gemini-4-hydrogen, options: "thought_level=medium"}
+    - {family: openai, model: gpt-6-luna, options: "reasoningEffort=medium"}
+  # То же, «обычная» задача. Orchestrator (Neon) не берём: он планирует заново, а план уже готов.
+  write:
+    - {family: google, model: gemini-4-neon, options: "thought_level=medium"}
+    - {family: openai, model: gpt-6.1-sol, options: "reasoningEffort=medium"}
+  # Независимое ревью кода, который писало семейство главной сессии.
+  review:
+    - {family: google, model: gemini-4-neon, options: "thought_level=medium"}
+    - {family: openai, model: gpt-6.1-sol, options: "reasoningEffort=medium"}
+    - {family: anthropic, model: claude-opus-5-5, options: "effort=medium"}
+  todo:
+    - "gpt-6.1-sol на 2026-12-16 нет в каталоге T3 Code (из Codex видна только gpt-6-luna): строка сработает, когда модель появится"
+    - "Качество кода gemini-4-neon и gemini-4-hydrogen на наших задачах не измерено: сравнить итерации до зелёного и блокеры ревью на 3-5 задачах"
+
 tools:
   claude:
+    family: anthropic
     verified_at: 2026-12-04
     how: поле model в frontmatter агента; понижение для простых задач — параметр model при вызове субагента
     classes:
@@ -21,6 +47,7 @@ tools:
       test-writer: {model: opus, lite: sonnet}
       implementer: {model: opus, lite: sonnet}
       requirements-reviewer: {model: opus, lite: sonnet}
+      code-reviewer: {model: opus}
       requirements-analyst: {model: sonnet}
       mr-writer: {model: sonnet}
       e2e-tester: {model: sonnet}
@@ -29,6 +56,7 @@ tools:
       - effort для субагента не задаётся, используется настройка сессии
 
   codex:
+    family: openai
     verified_at: 2026-12-04
     how: model и model_reasoning_effort в TOML агента; для простых задач — отдельный агент <role>-lite
     classes:
@@ -44,6 +72,7 @@ tools:
       - MCP-серверы для агента не настраиваются, наследуются из config.toml
 
   antigravity:
+    family: google
     verified_at: 2026-12-04
     how: поле model в agent.md принимает только уровень (inherit | flash | pro); точный ID модели — агент молча игнорируется (issue 2048)
     main_session: gemini-4-neon-medium
@@ -59,6 +88,7 @@ tools:
       - неизвестное имя инструмента в tools может подвесить субагента
 
   kimi:
+    family: moonshot
     verified_at: 2026-12-04
     how: модели для агента нет (поле model игнорируется) — все субагенты работают на модели главной сессии
     main_session: kimi-code/k3.1-pro

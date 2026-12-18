@@ -118,6 +118,26 @@ python install.py --tool kimi
 
 ---
 
+## 5б. OpenCode
+
+**Установка**
+
+```powershell
+cd $HOME\Projects\agent-kit
+python install.py --tool opencode --dry-run
+python install.py --tool opencode --force
+```
+
+Ставится в `~/.config/opencode/`: `agents/*.md` (13 агентов на платных `deepseek/*`), `skills/`, `AGENTS.md` (общие правила + блок только для OpenCode). `--force` — из-за прежних копий `AGENTS.md` и скиллов. Свои агенты (`lead`, `coder` …), `opencode.jsonc` и `commands/` кит не трогает.
+
+**Донастроить**
+1. Модель главной сессии и `default_agent` — в `opencode.jsonc`. Для рабочего кода — платный `deepseek/deepseek-flash`, не `*-free`: бесплатные модели могут обучаться на присланном коде.
+2. В T3 Code — overlay из раздела «DeepSeek через OpenCode в T3 Code».
+
+**Проверить**: в сессии OpenCode список агентов (Tab / `@`) — есть агенты кита; модели — в `~/.config/opencode/agents/*.md`.
+
+---
+
 ## 6. Подготовка проекта (один раз на репозиторий)
 
 Агентам нужен раздел «Для агентов» в `AGENTS.md` или `CLAUDE.md` проекта: команды сборки и тестов (с фильтром), как поднять стенд и его адрес, где лежат тестовые учётки (ссылка, не сами данные), конвенции веток, коммитов и MR, миграции, чем гонять e2e.
@@ -142,6 +162,10 @@ python install.py --tool kimi
 ### Кто пишет код
 
 Главная сессия пишет подробный план и по таблице в `deliver-task` выбирает исполнителя. Если сессия умеет делегировать другому семейству моделей (T3 Code, `delegate_task`) и план полный, тесты и код пишет внешняя модель. Не умеет — всё делают субагенты текущей подписки. Кандидаты — `delegation` в [`models.yaml`](models.yaml). У внешнего инструмента кит тоже должен быть установлен: делегат читает файл роли из его папки.
+
+### DeepSeek через OpenCode в T3 Code
+
+Платный DeepSeek V4.1 Flash ищет по коду и пишет простые задачи. Настроить один раз: **Settings → Providers → OpenCode → Environment variables** → `OPENCODE_CONFIG` = полный путь к [`tools/opencode-t3/opencode.jsonc`](tools/opencode-t3/opencode.jsonc), **Server URL** оставить пустым, затем **Refresh provider status**. Без этого делегат работает как `lead` и отдаёт работу субагентам на бесплатных моделях. Обычный OpenCode вне T3 этот файл не читает.
 
 ## 8. Обновление
 

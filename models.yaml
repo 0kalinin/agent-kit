@@ -16,8 +16,16 @@ delegation:
     google: {instance: antigravity, role_file: "~/.gemini/config/agents/<роль>/agent.md"}
     openai: {instance: codex, role_file: "~/.codex/agents/<роль>.toml"}
     anthropic: {instance: claudeAgent, role_file: "~/.claude/agents/<роль>.md"}
+    # OpenCode с платным DeepSeek; роли — из кита, установленного в OpenCode.
+    # В T3 Code у экземпляра opencode должен быть задан OPENCODE_CONFIG=<кит>/tools/opencode-t3/opencode.jsonc:
+    # без него делегат работает как lead и раздаёт работу субагентам на бесплатных моделях.
+    deepseek: {instance: opencode, role_file: "~/.config/opencode/agents/<роль>.md"}
+  # Поиск по коду (codebase-explorer).
+  explore:
+    - {family: deepseek, model: deepseek/deepseek-flash, options: "variant=low"}
   # Тесты и код по полному плану, «простая» задача.
   write_simple:
+    - {family: deepseek, model: deepseek/deepseek-flash, options: "variant=high"}
     - {family: google, model: gemini-4-hydrogen, options: "thought_level=medium"}
     - {family: openai, model: gpt-6-luna, options: "reasoningEffort=medium"}
   # То же, «обычная» задача. Orchestrator (Neon) не берём: он планирует заново, а план уже готов.
@@ -31,7 +39,8 @@ delegation:
     - {family: anthropic, model: claude-opus-5-5, options: "effort=medium"}
   todo:
     - "gpt-6.1-sol на 2026-12-16 нет в каталоге T3 Code (из Codex видна только gpt-6-luna): строка сработает, когда модель появится"
-    - "Качество кода gemini-4-neon и gemini-4-hydrogen на наших задачах не измерено: сравнить итерации до зелёного и блокеры ревью на 3-5 задачах"
+    - "deepseek-flash для «обычной» — после 3 удачных «простых» задач: добавить первой строкой в write"
+    - "Качество кода deepseek-flash, gemini-4-neon и gemini-4-hydrogen на наших задачах не измерено: сравнить итерации до зелёного и блокеры ревью на 3-5 задачах"
 
 tools:
   claude:
@@ -86,6 +95,19 @@ tools:
     limitations:
       - effort для субагента не задаётся; главная сессия — через --model gemini-4-neon-medium / --effort
       - неизвестное имя инструмента в tools может подвесить субагента
+
+  opencode:
+    family: deepseek
+    verified_at: 2026-12-18
+    how: поле model в agents/<роль>.md; модели — только платные deepseek/*, никогда *-free
+    classes:
+      strong: {model: deepseek/deepseek-v4-pro}
+      balanced: {model: deepseek/deepseek-flash}
+      fast: {model: deepseek/deepseek-flash}
+    limitations:
+      - effort для агента не задаётся; понижения для простых задач нет (balanced и fast — одна модель)
+      - главная сессия — по ~/.config/opencode/opencode.jsonc (default_agent lead и бесплатные модели), кит его не меняет
+      - в T3 Code экземпляр opencode берёт overlay tools/opencode-t3/opencode.jsonc (OPENCODE_CONFIG)
 
   kimi:
     family: moonshot

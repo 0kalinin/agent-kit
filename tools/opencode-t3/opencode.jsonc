@@ -1,0 +1,27 @@
+// Overlay для экземпляра OpenCode в T3 Code: OPENCODE_CONFIG указывает сюда,
+// OpenCode накладывает его поверх ~/.config/opencode/opencode.jsonc.
+// Зачем: делегат T3 должен работать сам на платном Flash, а не как lead,
+// который раздаёт работу субагентам на бесплатных моделях.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
+  "model": "deepseek/deepseek-flash",
+  "agents": {
+    "build": { "model": "deepseek/deepseek-flash" },
+    "plan": { "model": "deepseek/deepseek-flash" },
+    "explore": { "model": "deepseek/deepseek-flash" },
+    "general": { "model": "deepseek/deepseek-flash" },
+    // Свои агенты и служебные (сжатие, сводки, заголовки) в глобальном конфиге — на бесплатных моделях:
+    // в T3 код не должен уходить им, даже если делегат или сам OpenCode их вызовет.
+    "lead": { "model": "deepseek/deepseek-flash" },
+    "analyst": { "model": "deepseek/deepseek-flash" },
+    "coder": { "model": "deepseek/deepseek-flash" },
+    "coder-alt": { "model": "deepseek/deepseek-flash" },
+    "scout": { "model": "deepseek/deepseek-flash" },
+    "reviewer": { "model": "deepseek/deepseek-flash" },
+    "verifier": { "model": "deepseek/deepseek-flash" },
+    "compaction": { "model": "deepseek/deepseek-flash" },
+    "summary": { "model": "deepseek/deepseek-flash" },
+    "title": { "model": "deepseek/deepseek-flash" }
+  }
+}

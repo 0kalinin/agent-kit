@@ -26,6 +26,7 @@ TARGET = {
     "codex": HOME / ".codex",
     "antigravity": HOME / ".gemini" / "config",
     "kimi": HOME / ".kimi-code",
+    "opencode": HOME / ".config" / "opencode",
 }
 # Общие папки, которые читают несколько инструментов: agent-kit туда не пишет (конфликт форматов model/tools).
 SHARED_FORBIDDEN = [HOME / ".agents" / "agents"]

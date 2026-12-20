@@ -108,6 +108,8 @@ def resolve(models, tool, meta, lite=False):
     cls = meta.get("lite_class") if lite else meta["model_class"]
     if lite and not cls:
         return None
+    if lite and str(cfg.get("native_downgrade", "true")).lower() == "false":
+        return None
     ov = (cfg.get("role_overrides") or {}).get(meta["name"], {})
     if tool == "claude":
         model = ov.get("lite" if lite else "model") or cfg["classes"][cls]["model"]
@@ -128,10 +130,12 @@ def resolve(models, tool, meta, lite=False):
 def external_table(tool, models):
     d, own = models["delegation"], models["tools"][tool]["family"]
     rows = ["| Для чего | Провайдер (`providerInstanceId`) | Модель | `options` | Файл роли |", "|---|---|---|---|---|"]
-    for key, label in (("explore", "поиск (`codebase-explorer`)"), ("write_simple", "тесты и код, «простая»"), ("write", "тесты и код, «обычная»"),
-                       ("review", "`code-reviewer`")):
+    for key, label in (("explore", "поиск (`codebase-explorer`)"), ("write_simple", "тесты и код, «простая» или простой шаг"),
+                       ("worker", "`requirements-analyst`, `mr-writer`, `e2e-tester`"), ("write", "тесты и код, «обычная»"),
+                       ("step_lead", "руководитель шага крупной задачи"), ("review", "`code-reviewer`")):
         for c in d[key]:
-            if c["family"] != own:
+            # Руководитель шага может быть и своего семейства: важна сила модели, а не независимость.
+            if c["family"] != own or key == "step_lead":
                 p = d["providers"][c["family"]]
                 rows.append(f"| {label} | {p['instance']} | {c['model']} | {c['options']} | `{p['role_file']}` |")
     return "\n".join(rows)
@@ -252,7 +256,7 @@ def model_table(tool, models, roles):
 
 
 DOWNGRADE = {
-    "claude": ("Понижение — параметром `model` при вызове субагента (переопределяет frontmatter). Для «обычной» `model` не передавай.",
+    "claude": ("В Claude нативного понижения нет: Sonnet не используется. Дешёвую работу отдавай внешнему исполнителю (таблица выше); недоступен — нативный агент на своей модели (Opus), параметр `model` не передавай.",
                "без параметра `model`"),
     "codex": ("Понижение — вызвать вариант `<агент>-lite` вместо `<агент>` (у него модель и effort класса lite). Для «обычной» — основной агент.",
               "основной агент без `-lite`"),

@@ -11,7 +11,7 @@ policy:
 # Внешние исполнители: модели другого семейства через delegate_task (T3 Code).
 # Генератор убирает строки семейства самого инструмента; берётся первая доступная. Нет ни одной — нативные субагенты.
 delegation:
-  verified_at: 2026-12-16
+  verified_at: 2026-12-20
   providers:
     google: {instance: antigravity, role_file: "~/.gemini/config/agents/<роль>/agent.md"}
     openai: {instance: codex, role_file: "~/.codex/agents/<роль>.toml"}
@@ -20,16 +20,32 @@ delegation:
     # В T3 Code у экземпляра opencode должен быть задан OPENCODE_CONFIG=<кит>/tools/opencode-t3/opencode.jsonc:
     # без него делегат работает как lead и раздаёт работу субагентам на бесплатных моделях.
     deepseek: {instance: opencode, role_file: "~/.config/opencode/agents/<роль>.md"}
+  # Порядок для дешёвой работы: DeepSeek Flash → Gemini Helium → GPT Luna → Gemini Hydrogen.
+  # Нет ни одного — сильная модель своей подписки; промежуточный класс (Sonnet) не используется.
+  # deepseek/deepseek-flash — алиас последней версии (на 2026-12-20: «DeepSeek V4.1 Flash 1214»).
   # Поиск по коду (codebase-explorer).
   explore:
     - {family: deepseek, model: deepseek/deepseek-flash, options: "variant=low"}
-  # Тесты и код по полному плану, «простая» задача.
+    - {family: google, model: gemini-helium, options: "thought_level=low"}
+    - {family: openai, model: gpt-6-luna, options: "reasoningEffort=low"}
+    - {family: google, model: gemini-4-hydrogen, options: "thought_level=low"}
+  # Тесты и код по полному плану, «простая» задача или «простой» шаг.
   write_simple:
     - {family: deepseek, model: deepseek/deepseek-flash, options: "variant=high"}
-    - {family: google, model: gemini-4-hydrogen, options: "thought_level=medium"}
+    - {family: google, model: gemini-helium, options: "thought_level=medium"}
     - {family: openai, model: gpt-6-luna, options: "reasoningEffort=medium"}
+    - {family: google, model: gemini-4-hydrogen, options: "thought_level=medium"}
+  # Подручная работа по шаблону роли: requirements-analyst, mr-writer, e2e-tester.
+  worker:
+    - {family: deepseek, model: deepseek/deepseek-flash, options: "variant=high"}
+    - {family: google, model: gemini-helium, options: "thought_level=medium"}
   # То же, «обычная» задача. Orchestrator (Neon) не берём: он планирует заново, а план уже готов.
   write:
+    - {family: google, model: gemini-4-neon, options: "thought_level=medium"}
+    - {family: openai, model: gpt-6.1-sol, options: "reasoningEffort=medium"}
+  # Руководитель шага крупной задачи (уровень 2). Своё семейство тоже подходит. Astra не берём: флагман только по запросу.
+  step_lead:
+    - {family: anthropic, model: claude-opus-5-5, options: "effort=medium"}
     - {family: google, model: gemini-4-neon, options: "thought_level=medium"}
     - {family: openai, model: gpt-6.1-sol, options: "reasoningEffort=medium"}
   # Независимое ревью кода, который писало семейство главной сессии.
@@ -46,20 +62,15 @@ tools:
   claude:
     family: anthropic
     verified_at: 2026-12-04
-    how: поле model в frontmatter агента; понижение для простых задач — параметр model при вызове субагента
+    how: поле model в frontmatter агента; понижения для простых задач нет — дешёвая работа уходит внешнему исполнителю
+    # Sonnet не используется: дешёвую работу делает внешний (DeepSeek и др.), без него — Opus.
+    native_downgrade: false
     classes:
       strong: {model: opus}
-      balanced: {model: sonnet}
+      balanced: {model: opus}
       fast: {model: haiku}
-    # Роли, чьи модели в Claude исторически отличаются от класса (сохраняем текущее поведение).
     role_overrides:
-      test-writer: {model: opus, lite: sonnet}
-      implementer: {model: opus, lite: sonnet}
-      requirements-reviewer: {model: opus, lite: sonnet}
-      code-reviewer: {model: opus}
-      requirements-analyst: {model: sonnet}
-      mr-writer: {model: sonnet}
-      e2e-tester: {model: sonnet}
+      mr-writer: {model: opus}
     forbidden_by_default: []
     limitations:
       - effort для субагента не задаётся, используется настройка сессии

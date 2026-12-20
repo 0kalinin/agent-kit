@@ -72,7 +72,20 @@ Classes: `strong` (plan, requirements check), `balanced` (impl, tests, code revi
 - Mechanical work → always `fast`.
 - **Simple task** (ALL required): no new/changed business logic (rules, math, statuses, permissions); no migrations or public contract changes; ≤ 3 production files in one layer; unambiguous requirements. If unsure → regular. Simple tasks call `lite_class` roles at that class; `requirements-analyst` & business-logic steps never downgrade.
 - **Executor by plan detail:** main session makes all decisions in `plan.md`; who writes tests and code depends on plan completeness and risk (table in `deliver-task`). Another model family only if the session can delegate to it (`delegate_task`); otherwise current subscription.
+- **Cheap executors** (search, code/tests by a complete plan, templated roles), first available: DeepSeek Flash (latest) → Gemini Helium → GPT Luna → Gemini Hydrogen. None available → strong model of own subscription. Never fall back to a mid tier (Sonnet). Exact IDs: `models.yaml` → `delegation`.
+- **Plan for executors:** the cheaper the executor, the more detailed its brief (file, method, behavior, sample `file:line`, what not to touch, check command). Gap → executor asks, never decides.
 - **Escalation:** 2 consecutive failures or review logic blocker → next class (`fast` → `balanced` → `strong`), resume from current state; log in one line in `plan.md`.
+
+## Orchestration & Main Context
+
+Main agent keeps requirements, findings, decisions; stays short; resumes cheaply after cache expiry; holds no implementation details.
+
+- **Max 3 levels:** (1) main agent — plan, decisions, final review/e2e; (2) step lead — strong or cheap by step complexity, via `delegate_task`; (3) workers — search, implementer, build, tests. Level 3 never spawns agents.
+- **Step leads only for large tasks:** ≥ 3 steps with separate files/layers, or > 10 production files in plan. Otherwise flat: main agent calls workers directly.
+- **State in files, main agent is the only writer:** `W/requirements.md`, `W/plan.md` (steps with status), `W/decisions.md` (decision, why, affected steps). Step details go to `W/step-N.md`.
+- **Resume:** read `requirements.md`, `decisions.md`, `plan.md` statuses first, not code.
+- **Step report to main agent (≤ 15 lines):** result & tests; deviations from plan; findings affecting other steps; decisions needed; risks/unchecked. A decision touching requirements, contracts or another step → step lead stops and asks, never decides.
+- **Parallel steps** only with disjoint files; full test run once at the end. Commit/push/MR — main agent, never a cheap worker.
 
 ## Code Changes
 

@@ -43,7 +43,7 @@ python install.py --tool claude
 
 **Донастроить**
 1. MCP `youtrack` и `outline` на уровне пользователя — `~/.claude.json` → `mcpServers` (адреса и команды — в [`mcp.md`](mcp.md)).
-2. Модель главной сессии — Opus. Агентам модели заданы в их файлах, для простых задач главная сессия понижает до sonnet сама.
+2. Модель главной сессии — Opus. Агентам модели заданы в их файлах; Sonnet не используется. Дешёвую работу главная сессия отдаёт внешним исполнителям (DeepSeek Flash → Gemini Helium → GPT Luna → Gemini Hydrogen) через `delegate_task` в T3 Code, без них — Opus.
 3. По желанию — разрешить без вопросов читающие команды (`git diff`, `git log`, `dotnet test`, `glab api`): `/fewer-permission-prompts` в проекте.
 
 **Проверить** (в новой сессии): `/agents` — 13 агентов; в списке скиллов — 5 скиллов; `/memory` — подключён `~/Projects/agent-kit/AGENTS.md`; `/mcp` — youtrack и outline подключены.
